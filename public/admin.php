@@ -203,7 +203,7 @@ foreach ($cakes as $cake) {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#f9f5ee">
-    <title>Studio dashboard — <?= escape((string) ($settings['brand'] ?? 'ANAMÉ')) ?></title>
+    <title>Studio dashboard — <?= escape((string) ($settings['brand'] ?? 'Slast')) ?></title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Kalam:wght@400;700&display=swap" rel="stylesheet">
@@ -214,8 +214,8 @@ foreach ($cakes as $cake) {
 <header class="admin-header">
     <div class="container d-flex justify-content-between align-items-center">
         <a class="brand-lockup" href="<?= escape(app_url()) ?>">
-            <img src="<?= escape(app_url('assets/logo.svg')) ?>" width="38" height="38" alt="">
-            <span><?= escape((string) ($settings['brand'] ?? 'ANAMÉ')) ?><small>STUDIO DASHBOARD</small></span>
+            <img src="<?= escape(app_url('assets/slast-logo.png?v=2')) ?>" width="140" height="105" alt="Slast monogram with cocoa and botanical details">
+            <span>SLAST<small>CAKES AND MORE</small></span>
         </a>
         <div class="d-flex align-items-center gap-3">
             <a class="admin-view-link" href="<?= escape(app_url()) ?>">View website ↗</a>
@@ -352,7 +352,7 @@ foreach ($cakes as $cake) {
                         <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
                         <input type="hidden" name="action" value="save_settings">
                         <label for="brand">Business name</label>
-                        <input id="brand" class="form-control" type="text" name="brand" maxlength="50" value="<?= escape((string) ($settings['brand'] ?? 'ANAMÉ')) ?>" required>
+                        <input id="brand" class="form-control" type="text" name="brand" maxlength="50" value="<?= escape((string) ($settings['brand'] ?? 'Slast')) ?>" required>
                         <label for="tagline">Short tagline</label>
                         <input id="tagline" class="form-control" type="text" name="tagline" maxlength="120" value="<?= escape((string) ($settings['tagline'] ?? '')) ?>" required>
                         <label for="contact-email">Contact email <span class="label-hint">Receives website inquiries</span></label>

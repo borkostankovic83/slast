@@ -11,37 +11,37 @@ function database_connection(): PDO
     $config = [
         'host' => '127.0.0.1',
         'port' => 3306,
-        'database' => 'aname',
+        'database' => 'slast',
         'username' => 'root',
         'password' => '',
         'charset' => 'utf8mb4',
     ];
-    $configPath = dirname(APP_ROOT) . DIRECTORY_SEPARATOR . 'aname_database.php';
+    $configPath = dirname(APP_ROOT) . DIRECTORY_SEPARATOR . 'slast_database.php';
     if (is_file($configPath)) {
         $localConfig = require $configPath;
         if (!is_array($localConfig)) {
-            throw new RuntimeException('The local ANAMÉ database configuration is invalid.');
+            throw new RuntimeException('The local Slast database configuration is invalid.');
         }
         $config = array_replace($config, $localConfig);
     }
 
-    $config['host'] = getenv('ANAME_DB_HOST') ?: $config['host'];
-    $config['port'] = getenv('ANAME_DB_PORT') ?: $config['port'];
-    $config['database'] = getenv('ANAME_DB_NAME') ?: $config['database'];
-    $config['username'] = getenv('ANAME_DB_USER') ?: $config['username'];
-    $config['password'] = getenv('ANAME_DB_PASSWORD') !== false
-        ? (string) getenv('ANAME_DB_PASSWORD')
+    $config['host'] = getenv('SLAST_DB_HOST') ?: $config['host'];
+    $config['port'] = getenv('SLAST_DB_PORT') ?: $config['port'];
+    $config['database'] = getenv('SLAST_DB_NAME') ?: $config['database'];
+    $config['username'] = getenv('SLAST_DB_USER') ?: $config['username'];
+    $config['password'] = getenv('SLAST_DB_PASSWORD') !== false
+        ? (string) getenv('SLAST_DB_PASSWORD')
         : (string) $config['password'];
     $config['charset'] = 'utf8mb4';
 
     foreach (['host', 'database', 'username'] as $requiredSetting) {
         if (!is_string($config[$requiredSetting]) || trim($config[$requiredSetting]) === '') {
-            throw new RuntimeException('The local ANAMÉ database configuration is invalid.');
+            throw new RuntimeException('The local Slast database configuration is invalid.');
         }
     }
     $port = filter_var($config['port'], FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 65535]]);
     if ($port === false) {
-        throw new RuntimeException('The local ANAMÉ database port is invalid.');
+        throw new RuntimeException('The local Slast database port is invalid.');
     }
 
     $dsn = sprintf(
@@ -59,7 +59,7 @@ function database_connection(): PDO
         ]);
     } catch (PDOException $exception) {
         throw new RuntimeException(
-            'Could not connect to the ANAMÉ database. Make sure MySQL is running and the database and credentials are configured.',
+            'Could not connect to the Slast database. Make sure MySQL is running and the database and credentials are configured.',
             0,
             $exception
         );

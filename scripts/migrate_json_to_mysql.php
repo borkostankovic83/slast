@@ -75,13 +75,13 @@ $rowCounts = [
     (int) $connection->query('SELECT COUNT(*) FROM admins')->fetchColumn(),
 ];
 if (array_sum($rowCounts) !== 0) {
-    fwrite(STDERR, "The ANAMÉ database already has data. Nothing was imported or changed.\n");
+    fwrite(STDERR, "The Slast database already has data. Nothing was imported or changed.\n");
     exit(1);
 }
 
 $cakes = read_legacy_file('cakes.json', legacy_default_cakes());
 $settings = read_legacy_file('settings.json', [
-    'brand' => 'ANAMÉ',
+    'brand' => 'Slast',
     'tagline' => 'A little sweetness, made just for you.',
     'email' => '',
     'phone' => '',

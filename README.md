@@ -1,4 +1,4 @@
-# ANAMÉ Bakery
+# Slast Cakes and More
 
 A small PHP website for a custom cake business. The public page showcases cakes, and the password-protected admin page lets the owner manage cake listings, photos, and contact details. Listings, settings, and the admin account are stored in a MySQL/MariaDB database.
 
@@ -12,7 +12,7 @@ php -S 127.0.0.1:8000 -t public
 
 Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Visit [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php) to create the first admin account. Use a unique password of at least 12 characters. After signing in, update the contact details and replace or remove the example cakes before sharing the site.
 
-Uploaded cake photos are kept in `public/uploads/`. Back up the `aname` database and uploaded photos to preserve site data.
+Uploaded cake photos are kept in `public/uploads/`. Back up the `slast` database and uploaded photos to preserve site data.
 
 ## Contact form email
 
@@ -20,21 +20,21 @@ The public contact form sends inquiries to the private recipient list in the stu
 
 ## Run with XAMPP
 
-Clone the repository into `C:\xampp\htdocs\aname`, then start **Apache** and **MySQL** in the XAMPP Control Panel. Create the database tables and migrate existing JSON data with these commands in PowerShell:
+Clone the repository into `C:\xampp\htdocs\slast`, then start **Apache** and **MySQL** in the XAMPP Control Panel. Create the database tables and migrate existing JSON data with these commands in PowerShell:
 
 ```powershell
-cd C:\xampp\htdocs\aname
+cd C:\xampp\htdocs\slast
 Get-Content -Raw database\schema.sql | & C:\xampp\mysql\bin\mysql.exe -u root
 & C:\xampp\php\php.exe scripts\migrate_json_to_mysql.php
 composer install
 Copy-Item app\mail-config.example.php app\mail-config.local.php
 ```
 
-On XAMPP, database settings are read from `C:\xampp\htdocs\aname_database.php`, outside the project repository; direct web requests to that file return 404. Copy the supplied local file there after cloning if it is missing, and keep it out of version control. For another environment, set `ANAME_DB_HOST`, `ANAME_DB_PORT`, `ANAME_DB_NAME`, `ANAME_DB_USER`, and `ANAME_DB_PASSWORD` in PHP's environment. The root `.htaccess` routes requests through `public/`, keeping app code out of the web-accessible paths. This requires Apache's `mod_rewrite` and `AllowOverride All`; both are enabled in a standard XAMPP installation. If your Apache configuration does not allow `.htaccess`, configure a virtual host whose document root is `C:/xampp/htdocs/aname/public` instead.
+On XAMPP, database settings are read from `C:\xampp\htdocs\slast_database.php`, outside the project repository; direct web requests to that file return 404. Copy the supplied local file there after cloning if it is missing, and keep it out of version control. For another environment, set `SLAST_DB_HOST`, `SLAST_DB_PORT`, `SLAST_DB_NAME`, `SLAST_DB_USER`, and `SLAST_DB_PASSWORD` in PHP's environment. The root `.htaccess` routes requests through `public/`, keeping app code out of the web-accessible paths. This requires Apache's `mod_rewrite` and `AllowOverride All`; both are enabled in a standard XAMPP installation. If your Apache configuration does not allow `.htaccess`, configure a virtual host whose document root is `C:/xampp/htdocs/slast/public` instead.
 
 ## Styling
 
-The layout uses Bootstrap 5.3 for responsive structure, Google Fonts' Cormorant Garamond and Kalam typefaces for its luxe handwritten-print accents, and a small custom stylesheet for the ANAMÉ look. An internet connection is needed to load these hosted fonts and Bootstrap.
+The layout uses Bootstrap 5.3 for responsive structure, Google Fonts' Cormorant Garamond and Kalam typefaces for its luxe handwritten-print accents, and a small custom stylesheet for the Slast look. An internet connection is needed to load these hosted fonts and Bootstrap.
 
 ## Production
 

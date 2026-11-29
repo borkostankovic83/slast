@@ -13,12 +13,12 @@ function send_contact_email(array $form, array $recipients, string $brand): void
     require_once $autoload;
 
     $config = [
-        'host' => getenv('ANAME_SMTP_HOST') ?: '',
-        'port' => getenv('ANAME_SMTP_PORT') ?: '587',
-        'username' => getenv('ANAME_SMTP_USERNAME') ?: '',
-        'password' => getenv('ANAME_SMTP_PASSWORD') ?: '',
-        'encryption' => getenv('ANAME_SMTP_ENCRYPTION') ?: 'tls',
-        'from_email' => getenv('ANAME_SMTP_FROM_EMAIL') ?: '',
+        'host' => getenv('SLAST_SMTP_HOST') ?: '',
+        'port' => getenv('SLAST_SMTP_PORT') ?: '587',
+        'username' => getenv('SLAST_SMTP_USERNAME') ?: '',
+        'password' => getenv('SLAST_SMTP_PASSWORD') ?: '',
+        'encryption' => getenv('SLAST_SMTP_ENCRYPTION') ?: 'tls',
+        'from_email' => getenv('SLAST_SMTP_FROM_EMAIL') ?: '',
     ];
     $localConfigPath = APP_ROOT . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'mail-config.local.php';
     if (is_file($localConfigPath)) {
@@ -83,7 +83,7 @@ function send_contact_email(array $form, array $recipients, string $brand): void
         );
         $mail->send();
     } catch (MailerException $exception) {
-        error_log('ANAMÉ contact form email failed: ' . $exception->getMessage());
+        error_log('Slast contact form email failed: ' . $exception->getMessage());
         throw new RuntimeException('Your message could not be sent right now. Please try again later.');
     }
 }

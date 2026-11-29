@@ -6,9 +6,9 @@
   --rose: #e8c8b9;
   --deep-rose: #7b493e;
   --green: #dce8d8;
-  --gold: #a78342;
-  --gold-dark: #785d31;
-  --gold-soft: #d9c491;
+  --gold: #9f7b19;
+  --gold-dark: #7d6200;
+  --gold-soft: #dfc36d;
   --line: #e7ded4;
   --serif: "Cormorant Garamond", "Iowan Old Style", "Baskerville", "Palatino Linotype", Georgia, serif;
   --script: "Kalam", "Segoe Print", "Comic Sans MS", cursive;
@@ -22,9 +22,13 @@ a { color: inherit; }
 .topline { padding: 9px 16px; background: var(--green); color: var(--ink); text-align: center; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
 .topline span { color: var(--gold); padding: 0 7px; }
 .site-header { position: sticky; z-index: 20; top: 0; background: rgba(248,250,246,.95); border-bottom: 1px solid rgba(231,222,212,.8); backdrop-filter: blur(12px); }
-.navbar { min-height: 78px; }
+.navbar { min-height: 120px; }
 .brand-lockup { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 23px; letter-spacing: .08em; line-height: 1; }
-.brand-lockup img { flex: 0 0 auto; }
+.brand-lockup img { display: block; flex: 0 0 auto; }
+.site-header .brand-lockup img { width: 120px; height: auto; }
+.admin-header .brand-lockup img { width: 140px; height: auto; }
+.site-header .brand-lockup > span { font-size: 30px; letter-spacing: .13em; }
+.admin-header .brand-lockup > span { font-size: 27px; letter-spacing: .13em; }
 .brand-lockup small { display: block; margin-top: 5px; font-family: var(--sans); font-size: 8px; font-weight: 600; letter-spacing: .23em; }
 .site-header .nav-link { color: var(--ink); font-size: 13px; }
 .site-header .nav-link:hover, .footer-admin:hover, .text-link:hover { color: var(--gold-dark); }
@@ -112,7 +116,7 @@ h1 em, h2 em { color: var(--gold-dark); font-family: var(--script); font-size: 1
 .contact-field label { color: var(--ink); font-size: 10px; font-weight: 600; letter-spacing: .06em; }
 .contact-field input, .contact-field textarea { width: 100%; padding: 12px 13px; border: 1px solid rgba(41,35,31,.24); border-radius: 2px; outline: none; background: rgba(255,255,255,.42); color: var(--ink); font: inherit; font-size: 12px; }
 .contact-field input::placeholder, .contact-field textarea::placeholder { color: var(--muted); }
-.contact-field input:focus, .contact-field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(167,131,66,.16); }
+.contact-field input:focus, .contact-field textarea:focus { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(159,123,25,.16); }
 .contact-field textarea { resize: vertical; }
 .contact-form > .btn { justify-self: center; margin-top: 2px; color: var(--ink); }
 .contact-form > .btn:hover { background: var(--rose); border-color: var(--rose); }
@@ -127,13 +131,13 @@ h1 em, h2 em { color: var(--gold-dark); font-family: var(--script); font-size: 1
 .site-footer { padding: 24px 0; background: var(--paper); }
 .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
 .footer-brand { font-size: 18px; }
-.footer-brand img { width: 32px; height: 32px; }
-.footer-brand small { font-size: 7px; }
+.footer-brand img { width: 120px; height: auto; }
+.footer-brand > span { font-size: 20px; letter-spacing: .12em; }
 .footer-inner > p { margin: 0; color: var(--muted); font-family: var(--serif); font-size: 14px; font-style: italic; }
 .footer-inner > p span { color: var(--gold); }
 .footer-admin, .copyright { color: var(--muted); font-size: 10px; text-decoration: none; }
 .admin-body { min-height: 100vh; background: var(--cream); }
-.admin-header { padding: 18px 0; border-bottom: 1px solid var(--line); background: var(--paper); }
+.admin-header { padding: 12px 0; border-bottom: 1px solid var(--line); background: var(--paper); }
 .admin-header .brand-lockup { font-size: 21px; }
 .admin-view-link { color: var(--muted); font-size: 12px; text-decoration: none; }
 .admin-main { padding-top: 46px; padding-bottom: 80px; }
@@ -145,7 +149,7 @@ h1 em, h2 em { color: var(--gold-dark); font-family: var(--script); font-size: 1
 .admin-form label { margin-top: 8px; color: var(--ink); font-size: 11px; font-weight: 600; }
 .admin-form .form-control { min-height: 43px; border-color: var(--line); border-radius: 2px; background: #fffefa; font-size: 13px; }
 .admin-form textarea.form-control { min-height: 96px; }
-.admin-form .form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 .15rem rgba(167,131,66,.16); }
+.admin-form .form-control:focus { border-color: var(--gold); box-shadow: 0 0 0 .15rem rgba(159,123,25,.16); }
 .admin-form button { margin-top: 12px; justify-self: start; }
 .admin-gate .admin-form button { justify-self: stretch; margin-top: 17px; }
 .admin-welcome { margin: 8px 0 30px; }
@@ -180,7 +184,13 @@ h1 em, h2 em { color: var(--gold-dark); font-family: var(--script); font-size: 1
 }
 @media (max-width: 767.98px) {
   .topline { font-size: 8px; letter-spacing: .09em; }
-  .navbar { min-height: 68px; }
+  .navbar { min-height: 100px; }
+  .site-header .brand-lockup img { width: 100px; }
+  .admin-header .brand-lockup img { width: 120px; }
+  .footer-brand img { width: 100px; }
+  .site-header .brand-lockup > span { font-size: 26px; }
+  .admin-header .brand-lockup > span { font-size: 23px; }
+  .footer-brand > span { font-size: 18px; }
   .navbar-collapse { padding: 12px 0 17px; }
   .site-header .nav-item { width: 100%; }
   .nav-cta { margin-top: 4px; }

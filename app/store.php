@@ -82,7 +82,7 @@ function save_cakes(array $cakes): void
 function load_settings(): array
 {
     $settings = [
-        'brand' => 'ANAMÉ',
+        'brand' => 'Slast',
         'tagline' => 'A little sweetness, made just for you.',
         'email' => '',
         'inquiry_emails' => '',

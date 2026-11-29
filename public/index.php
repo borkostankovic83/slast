@@ -45,7 +45,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'conta
             'name' => $name,
             'email' => $senderEmail,
             'message' => $message,
-        ], $recipients, (string) ($settings['brand'] ?? 'ANAMÉ'));
+        ], $recipients, (string) ($settings['brand'] ?? 'Slast'));
         $_SESSION['contact_sent_at'] = time();
         flash('Thank you for your message! We will be in touch soon.');
     } catch (InvalidArgumentException | RuntimeException $exception) {
@@ -65,7 +65,7 @@ $categories = array_values(array_unique(array_filter(array_map(
 $email = filter_var((string) ($settings['email'] ?? ''), FILTER_VALIDATE_EMAIL) ? (string) $settings['email'] : '';
 $phone = trim((string) ($settings['phone'] ?? ''));
 $instagram = safe_instagram_url((string) ($settings['instagram'] ?? ''));
-$brand = (string) ($settings['brand'] ?? 'ANAMÉ');
+$brand = (string) ($settings['brand'] ?? 'Slast');
 $tagline = (string) ($settings['tagline'] ?? 'A little sweetness, made just for you.');
 $location = trim((string) ($settings['location'] ?? ''));
 $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
@@ -90,8 +90,8 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
 <header class="site-header">
     <nav class="navbar navbar-expand-lg container" aria-label="Main navigation">
         <a class="navbar-brand brand-lockup" href="<?= escape(app_url()) ?>" aria-label="<?= escape($brand) ?> home">
-            <img src="<?= escape(app_url('assets/logo.svg')) ?>" width="38" height="38" alt="">
-            <span><?= escape($brand) ?><small>CAKE STUDIO</small></span>
+            <img src="<?= escape(app_url('assets/slast-logo.png?v=2')) ?>" width="120" height="90" alt="Slast monogram with cocoa and botanical details">
+            <span>SLAST<small>CAKES AND MORE</small></span>
         </a>
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNavigation" aria-controls="mainNavigation" aria-expanded="false" aria-label="Toggle navigation">
             <span class="navbar-toggler-icon"></span>
@@ -197,7 +197,7 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
             <div class="story-art">
                 <div class="story-photo">
                     <?php if ($heroImage !== ''): ?>
-                        <img src="<?= escape($heroImage) ?>" alt="A cake made with care in the ANAMÉ kitchen" loading="lazy">
+                        <img src="<?= escape($heroImage) ?>" alt="A cake made with care in the Slast kitchen" loading="lazy">
                     <?php else: ?>
                         <div class="image-placeholder" aria-label="Cake photo coming soon"><span aria-hidden="true">✳</span></div>
                     <?php endif; ?>
@@ -262,8 +262,8 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
 <footer class="site-footer">
     <div class="container footer-inner">
         <a class="brand-lockup footer-brand" href="<?= escape(app_url()) ?>">
-            <img src="<?= escape(app_url('assets/logo.svg')) ?>" width="34" height="34" alt="">
-            <span><?= escape($brand) ?><small>CAKE STUDIO</small></span>
+            <img src="<?= escape(app_url('assets/slast-logo.png?v=2')) ?>" width="120" height="90" alt="Slast monogram with cocoa and botanical details">
+            <span>SLAST<small>CAKES AND MORE</small></span>
         </a>
         <p>Made with love, and a little extra butter. <span aria-hidden="true">✳</span></p>
         <a class="footer-admin" href="<?= escape(app_url('admin.php')) ?>">Studio login</a>

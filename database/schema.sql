@@ -1,8 +1,8 @@
-CREATE DATABASE IF NOT EXISTS `aname`
+CREATE DATABASE IF NOT EXISTS `slast`
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;
 
-USE `aname`;
+USE `slast`;
 
 CREATE TABLE IF NOT EXISTS `cakes` (
     `id` VARCHAR(32) NOT NULL,
