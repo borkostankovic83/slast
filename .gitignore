@@ -1,0 +1,7 @@
+/storage/*
+!/storage/.gitkeep
+/public/uploads/*
+!/public/uploads/.htaccess
+!/public/uploads/.gitkeep
+/app/mail-config.local.php
+/vendor/
