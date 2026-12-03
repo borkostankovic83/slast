@@ -4,15 +4,17 @@ A small PHP website for a custom cake business. The public page showcases cakes,
 
 ## Run locally
 
-Install PHP 8.1 or later and MySQL/MariaDB, create the tables from `database/schema.sql`, and run `scripts/migrate_json_to_mysql.php` once before starting the site. Then run this from the repository root:
+Install PHP 8.1 or later and MySQL/MariaDB, then create the tables from `database/schema.sql`. For an existing Slast database, run `scripts/migrate_cake_products.php` once to add availability and size-pricing fields. Run `scripts/migrate_json_to_mysql.php` only if you need to import the old JSON data. Then run this from the repository root:
 
 ```powershell
 php -S 127.0.0.1:8000 -t public
 ```
 
-Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Visit [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php) to create the first admin account. Use a unique password of at least 12 characters. After signing in, update the contact details and replace or remove the example cakes before sharing the site.
+Open [http://127.0.0.1:8000](http://127.0.0.1:8000). Visit [http://127.0.0.1:8000/admin.php](http://127.0.0.1:8000/admin.php) to create the first admin account. Use a unique password of at least 12 characters. After signing in, update the contact details and replace or remove the example cakes before sharing the site. Cake categories are suggested from existing listings; choose one or type a new category, which will then appear in the homepage filters.
 
 Uploaded cake photos are kept in `public/uploads/`. Back up the `slast` database and uploaded photos to preserve site data.
+
+Each cake has a detail page with 6-inch and 8-inch options. Set each size's price and toggle availability in the studio admin. Visitors can build an order request and send it by email; online payment is not enabled, and an order is not confirmed until the bakery replies. Configure SMTP and inquiry recipients before accepting order requests.
 
 ## Contact form email
 
@@ -25,6 +27,7 @@ Clone the repository into `C:\xampp\htdocs\slast`, then start **Apache** and **M
 ```powershell
 cd C:\xampp\htdocs\slast
 Get-Content -Raw database\schema.sql | & C:\xampp\mysql\bin\mysql.exe -u root
+& C:\xampp\php\php.exe scripts\migrate_cake_products.php
 & C:\xampp\php\php.exe scripts\migrate_json_to_mysql.php
 composer install
 Copy-Item app\mail-config.example.php app\mail-config.local.php

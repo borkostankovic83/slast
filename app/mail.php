@@ -4,7 +4,12 @@ declare(strict_types=1);
 use PHPMailer\PHPMailer\Exception as MailerException;
 use PHPMailer\PHPMailer\PHPMailer;
 
-function send_contact_email(array $form, array $recipients, string $brand): void
+function send_contact_email(
+    array $form,
+    array $recipients,
+    string $brand,
+    string $subjectPrefix = 'Website cake inquiry'
+): void
 {
     $autoload = APP_ROOT . DIRECTORY_SEPARATOR . 'vendor' . DIRECTORY_SEPARATOR . 'autoload.php';
     if (!is_file($autoload)) {
@@ -67,7 +72,7 @@ function send_contact_email(array $form, array $recipients, string $brand): void
             $mail->addAddress($recipient);
         }
         $mail->addReplyTo((string) $form['email'], (string) $form['name']);
-        $mail->Subject = 'Website cake inquiry from ' . (string) $form['name'];
+        $mail->Subject = $subjectPrefix . ' from ' . (string) $form['name'];
         $mail->isHTML(true);
         $mail->Body = sprintf(
             '<h2>New cake inquiry</h2><p><strong>Name:</strong> %s</p><p><strong>Email:</strong> %s</p><p><strong>Message:</strong><br>%s</p>',

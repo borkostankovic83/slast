@@ -58,6 +58,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'conta
 
 $contactNotice = take_flash();
 $cakes = load_cakes();
+$cartCount = cart_item_count();
 $categories = array_values(array_unique(array_filter(array_map(
     static fn (array $cake): string => trim((string) ($cake['category'] ?? '')),
     $cakes
@@ -101,6 +102,7 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
                 <li class="nav-item"><a class="nav-link" href="#cakes">The cakes</a></li>
                 <li class="nav-item"><a class="nav-link" href="#story">Our story</a></li>
                 <li class="nav-item"><a class="nav-link" href="#contact">Say hello</a></li>
+                <li class="nav-item"><a class="nav-link" href="<?= escape(app_url('cart.php')) ?>">Order request <span class="cart-count"><?= $cartCount ?></span></a></li>
                 <li class="nav-item"><a class="btn btn-dark btn-sm nav-cta" href="#contact">Order your cake <span aria-hidden="true">↗</span></a></li>
             </ul>
         </div>
@@ -160,18 +162,22 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
                         <?php $imageUrl = cake_image_url((string) ($cake['image'] ?? '')); ?>
                         <article class="col-md-6 col-lg-4 cake-card" data-category="<?= escape(strtolower((string) ($cake['category'] ?? ''))) ?>">
                             <div class="cake-image-wrap">
-                                <?php if ($imageUrl !== ''): ?>
-                                    <img src="<?= escape($imageUrl) ?>" alt="<?= escape((string) $cake['name']) ?>" loading="lazy">
-                                <?php else: ?>
-                                    <div class="image-placeholder" aria-label="Photo coming soon"><span aria-hidden="true">✳</span></div>
-                                <?php endif; ?>
-                                <?php if (!empty($cake['featured'])): ?><span class="cake-badge">A favourite</span><?php endif; ?>
-                                <span class="cake-number">0<?= (int) $index + 1 ?></span>
+                                <a class="cake-image-link" href="<?= escape(app_url('product.php?id=' . rawurlencode((string) $cake['id']))) ?>" aria-label="View details for <?= escape((string) $cake['name']) ?>">
+                                    <?php if ($imageUrl !== ''): ?>
+                                        <img src="<?= escape($imageUrl) ?>" alt="<?= escape((string) $cake['name']) ?>" loading="lazy">
+                                    <?php else: ?>
+                                        <div class="image-placeholder" aria-label="Photo coming soon"><span aria-hidden="true">✳</span></div>
+                                    <?php endif; ?>
+                                    <?php if (!empty($cake['featured'])): ?><span class="cake-badge">A favourite</span><?php endif; ?>
+                                    <?php if (empty($cake['available'])): ?><span class="cake-unavailable-badge">Unavailable</span><?php endif; ?>
+                                    <span class="cake-number">0<?= (int) $index + 1 ?></span>
+                                </a>
                             </div>
                             <div class="cake-card-copy">
                                 <p class="cake-category"><?= escape((string) ($cake['category'] ?? 'Made to order')) ?></p>
-                                <h3><?= escape((string) ($cake['name'] ?? 'A sweet creation')) ?></h3>
+                                <h3><a href="<?= escape(app_url('product.php?id=' . rawurlencode((string) $cake['id']))) ?>"><?= escape((string) ($cake['name'] ?? 'A sweet creation')) ?></a></h3>
                                 <p><?= escape((string) ($cake['description'] ?? 'Made with love, just for you.')) ?></p>
+                                <a class="cake-detail-link" href="<?= escape(app_url('product.php?id=' . rawurlencode((string) $cake['id']))) ?>">View sizes and details <span aria-hidden="true">↗</span></a>
                             </div>
                         </article>
                     <?php endforeach; ?>

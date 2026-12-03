@@ -57,6 +57,38 @@ function legacy_default_cakes(): array
             'image' => 'https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?auto=format&fit=crop&w=1200&q=85',
             'featured' => false,
         ],
+        [
+            'id' => bin2hex(random_bytes(8)),
+            'name' => 'Lemon Ginger Tea Cake',
+            'category' => 'Seasonal',
+            'description' => 'A bright lemon and ginger cake, lovely alongside an afternoon cup of tea.',
+            'image' => 'https://images.unsplash.com/photo-1757450296755-f875c2dc80bf?auto=format&fit=crop&w=1200&q=85',
+            'featured' => false,
+        ],
+        [
+            'id' => bin2hex(random_bytes(8)),
+            'name' => 'Cherry Garden Tier Cake',
+            'category' => 'Wedding',
+            'description' => 'A tall white cake decorated with cherries for a memorable celebration.',
+            'image' => 'https://images.unsplash.com/photo-1764380746142-b35392fe7428?auto=format&fit=crop&w=1200&q=85',
+            'featured' => false,
+        ],
+        [
+            'id' => bin2hex(random_bytes(8)),
+            'name' => 'Black Forest Birthday',
+            'category' => 'Birthday',
+            'description' => 'Chocolate layers, cream, and cherries in a classic party-ready style.',
+            'image' => 'https://images.unsplash.com/photo-1606890737304-57a1ca8a5b62?auto=format&fit=crop&w=1200&q=85',
+            'featured' => false,
+        ],
+        [
+            'id' => bin2hex(random_bytes(8)),
+            'name' => 'Chocolate Drizzle Cake',
+            'category' => 'Custom',
+            'description' => 'A soft white cake finished with a generous chocolate drizzle.',
+            'image' => 'https://images.unsplash.com/photo-1588195538326-c5b1e9f80a1b?auto=format&fit=crop&w=1200&q=85',
+            'featured' => false,
+        ],
     ];
 }
 
