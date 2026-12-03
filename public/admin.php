@@ -74,8 +74,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($description === '' || strlen($description) > 280) {
                 throw new InvalidArgumentException('Add a short description (up to 280 characters).');
             }
+            $price6Input = $_POST['price_6'] ?? '';
+            $price8Input = $_POST['price_8'] ?? '';
+            if (!is_string($price6Input) || !is_string($price8Input)) {
+                throw new InvalidArgumentException('Enter valid cake prices.');
+            }
+            $price6 = optional_price($price6Input, '6-inch price');
+            $price8 = optional_price($price8Input, '8-inch price');
 
             $cakes = load_cakes();
+            foreach ($cakes as $savedCake) {
+                $savedCategory = trim((string) ($savedCake['category'] ?? ''));
+                if ($savedCategory !== '' && strcasecmp($category, $savedCategory) === 0) {
+                    $category = $savedCategory;
+                    break;
+                }
+            }
             $existingIndex = null;
             $existing = null;
             if ($id !== '') {
@@ -100,6 +114,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'description' => $description,
                 'image' => $image,
                 'featured' => isset($_POST['featured']),
+                'available' => isset($_POST['available']),
+                'price_6' => $price6,
+                'price_8' => $price8,
             ];
 
             if ($existingIndex === null) {
@@ -139,6 +156,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'save_settings') {
             $brand = trim((string) ($_POST['brand'] ?? ''));
             $tagline = trim((string) ($_POST['tagline'] ?? ''));
+            $currency = (string) ($_POST['currency'] ?? '');
             $email = trim((string) ($_POST['email'] ?? ''));
             $inquiryEmails = trim((string) ($_POST['inquiry_emails'] ?? ''));
             $phone = trim((string) ($_POST['phone'] ?? ''));
@@ -147,6 +165,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if ($brand === '' || strlen($brand) > 50 || $tagline === '' || strlen($tagline) > 120) {
                 throw new InvalidArgumentException('Add a business name and a short tagline.');
+            }
+            if (!in_array($currency, ['USD', 'EUR', 'RSD', 'CAD', 'GBP'], true)) {
+                throw new InvalidArgumentException('Choose a supported price currency.');
             }
             if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
                 throw new InvalidArgumentException('Enter a valid contact email address.');
@@ -167,6 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             save_settings([
                 'brand' => $brand,
                 'tagline' => $tagline,
+                'currency' => $currency,
                 'email' => $email,
                 'inquiry_emails' => $inquiryEmails,
                 'phone' => $phone,
@@ -187,6 +209,14 @@ $admin = load_admin();
 $signedIn = admin_is_signed_in();
 $settings = load_settings();
 $cakes = $signedIn ? load_cakes() : [];
+$cakeCategories = [];
+foreach ($cakes as $cake) {
+    $category = trim((string) ($cake['category'] ?? ''));
+    if ($category !== '') {
+        $cakeCategories[strtolower($category)] = $category;
+    }
+}
+asort($cakeCategories, SORT_NATURAL | SORT_FLAG_CASE);
 $flashMessage = take_flash();
 $editingId = (string) ($_GET['edit'] ?? '');
 $editingCake = null;
@@ -290,10 +320,25 @@ foreach ($cakes as $cake) {
                         <input type="hidden" name="id" value="<?= escape((string) ($editingCake['id'] ?? '')) ?>">
                         <label for="cake-name">Cake name</label>
                         <input id="cake-name" class="form-control" type="text" name="name" maxlength="80" value="<?= escape((string) ($editingCake['name'] ?? '')) ?>" required>
-                        <label for="cake-category">Occasion or category</label>
-                        <input id="cake-category" class="form-control" type="text" name="category" maxlength="40" placeholder="Celebration, wedding, custom…" value="<?= escape((string) ($editingCake['category'] ?? '')) ?>" required>
+                        <label for="cake-category">Occasion or category <span class="label-hint">Choose an existing one or type a new one</span></label>
+                        <input id="cake-category" class="form-control" type="text" name="category" list="cake-categories" maxlength="40" placeholder="Celebration, wedding, custom…" value="<?= escape((string) ($editingCake['category'] ?? '')) ?>" required>
+                        <datalist id="cake-categories">
+                            <?php foreach ($cakeCategories as $category): ?>
+                                <option value="<?= escape($category) ?>">
+                            <?php endforeach; ?>
+                        </datalist>
                         <label for="cake-description">A little description</label>
                         <textarea id="cake-description" class="form-control" name="description" rows="3" maxlength="280" required><?= escape((string) ($editingCake['description'] ?? '')) ?></textarea>
+                        <div class="admin-price-grid">
+                            <div>
+                                <label for="cake-price-6">6-inch price (<?= escape((string) $settings['currency']) ?>) <span class="label-hint">Leave blank for a quote</span></label>
+                                <input id="cake-price-6" class="form-control" type="number" name="price_6" min="0" max="999999.99" step="0.01" value="<?= escape((string) ($editingCake['price_6'] ?? '')) ?>" placeholder="e.g. 45.00">
+                            </div>
+                            <div>
+                                <label for="cake-price-8">8-inch price (<?= escape((string) $settings['currency']) ?>) <span class="label-hint">Leave blank for a quote</span></label>
+                                <input id="cake-price-8" class="form-control" type="number" name="price_8" min="0" max="999999.99" step="0.01" value="<?= escape((string) ($editingCake['price_8'] ?? '')) ?>" placeholder="e.g. 65.00">
+                            </div>
+                        </div>
                         <label for="cake-photo">Cake photo <span class="label-hint">JPG, PNG or WebP · up to 5 MB</span></label>
                         <input id="cake-photo" class="form-control" type="file" name="photo" accept="image/jpeg,image/png,image/webp">
                         <?php if ($editingCake !== null && cake_image_url((string) ($editingCake['image'] ?? '')) !== ''): ?>
@@ -302,6 +347,10 @@ foreach ($cakes as $cake) {
                         <label class="form-check admin-featured">
                             <input class="form-check-input" type="checkbox" name="featured" value="1" <?= !empty($editingCake['featured']) ? 'checked' : '' ?>>
                             <span class="form-check-label">Mark as a favourite</span>
+                        </label>
+                        <label class="form-check admin-featured">
+                            <input class="form-check-input" type="checkbox" name="available" value="1" <?= $editingCake === null || !empty($editingCake['available']) ? 'checked' : '' ?>>
+                            <span class="form-check-label">Available to order</span>
                         </label>
                         <button class="btn btn-dark" type="submit"><?= $editingCake !== null ? 'Save cake changes' : 'Add cake to showcase' ?></button>
                     </form>
@@ -325,7 +374,8 @@ foreach ($cakes as $cake) {
                                     </div>
                                     <div class="admin-cake-info">
                                         <strong><?= escape((string) ($cake['name'] ?? 'Untitled cake')) ?></strong>
-                                        <span><?= escape((string) ($cake['category'] ?? '')) ?><?= !empty($cake['featured']) ? ' · A favourite' : '' ?></span>
+                                        <span><?= escape((string) ($cake['category'] ?? '')) ?><?= !empty($cake['featured']) ? ' · A favourite' : '' ?><?= empty($cake['available']) ? ' · Unavailable' : '' ?></span>
+                                        <span>6″ <?= $cake['price_6'] !== null ? escape(format_money((float) $cake['price_6'], (string) $settings['currency'])) : 'price on request' ?> · 8″ <?= $cake['price_8'] !== null ? escape(format_money((float) $cake['price_8'], (string) $settings['currency'])) : 'price on request' ?></span>
                                     </div>
                                     <a class="btn btn-outline-dark btn-sm" href="<?= escape(app_url('admin.php')) ?>?edit=<?= escape((string) ($cake['id'] ?? '')) ?>">Edit</a>
                                     <form method="post" class="m-0" data-confirm="Remove this cake from your showcase?">
@@ -355,6 +405,12 @@ foreach ($cakes as $cake) {
                         <input id="brand" class="form-control" type="text" name="brand" maxlength="50" value="<?= escape((string) ($settings['brand'] ?? 'Slast')) ?>" required>
                         <label for="tagline">Short tagline</label>
                         <input id="tagline" class="form-control" type="text" name="tagline" maxlength="120" value="<?= escape((string) ($settings['tagline'] ?? '')) ?>" required>
+                        <label for="price-currency">Cake price currency</label>
+                        <select id="price-currency" class="form-select" name="currency" required>
+                            <?php foreach (['USD', 'EUR', 'RSD', 'CAD', 'GBP'] as $currency): ?>
+                                <option value="<?= escape($currency) ?>" <?= ($settings['currency'] ?? 'USD') === $currency ? 'selected' : '' ?>><?= escape($currency) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                         <label for="contact-email">Contact email <span class="label-hint">Receives website inquiries</span></label>
                         <input id="contact-email" class="form-control" type="email" name="email" value="<?= escape((string) ($settings['email'] ?? '')) ?>" placeholder="hello@example.com">
                         <label for="inquiry-emails">Inquiry recipients <span class="label-hint">Private · separate addresses with commas</span></label>

@@ -11,6 +11,9 @@ CREATE TABLE IF NOT EXISTS `cakes` (
     `description` VARCHAR(280) NOT NULL,
     `image` VARCHAR(2048) NOT NULL DEFAULT '',
     `featured` TINYINT(1) NOT NULL DEFAULT 0,
+    `available` TINYINT(1) NOT NULL DEFAULT 1,
+    `price_6` DECIMAL(8,2) DEFAULT NULL,
+    `price_8` DECIMAL(8,2) DEFAULT NULL,
     `sort_order` INT NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

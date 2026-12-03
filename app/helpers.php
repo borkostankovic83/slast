@@ -118,6 +118,32 @@ function cake_image_url(string $image): string
     return '';
 }
 
+function optional_price(string $value, string $label): ?string
+{
+    $value = trim($value);
+    if ($value === '') {
+        return null;
+    }
+    if (!preg_match('/\A\d{1,6}(?:\.\d{1,2})?\z/', $value)) {
+        throw new InvalidArgumentException($label . ' must be a non-negative amount with up to two decimal places.');
+    }
+
+    return number_format((float) $value, 2, '.', '');
+}
+
+function format_money(float $amount, string $currency): string
+{
+    $symbols = [
+        'USD' => '$',
+        'EUR' => '€',
+        'RSD' => 'RSD ',
+        'CAD' => 'CA$',
+        'GBP' => '£',
+    ];
+
+    return ($symbols[$currency] ?? ($currency . ' ')) . number_format($amount, 2);
+}
+
 function phone_href(string $phone): string
 {
     return 'tel:' . preg_replace('/[^0-9+]/', '', $phone);
