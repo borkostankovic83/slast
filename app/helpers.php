@@ -57,7 +57,16 @@ function take_flash(): ?array
 
 function admin_is_signed_in(): bool
 {
-    return isset($_SESSION['admin_signed_in']) && $_SESSION['admin_signed_in'] === true;
+    if (($_SESSION['admin_signed_in'] ?? false) !== true
+        || !isset($_SESSION['admin_id'])
+        || (int) $_SESSION['admin_id'] < 1) {
+        return false;
+    }
+
+    $statement = database_connection()->prepare('SELECT 1 FROM admins WHERE id = :id');
+    $statement->execute(['id' => (int) $_SESSION['admin_id']]);
+
+    return $statement->fetchColumn() !== false;
 }
 
 function uploaded_image(array $file): string

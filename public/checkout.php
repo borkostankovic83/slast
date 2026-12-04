@@ -59,7 +59,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $lines = ['Order request (not confirmed; no online payment taken)', ''];
         $subtotal = 0.0;
         $hasUnpriced = false;
+        $emailItems = [];
         foreach ($items as $item) {
+            $emailItems[] = [
+                'name' => (string) $item['cake']['name'],
+                'size' => (string) $item['size'],
+                'quantity' => (int) $item['quantity'],
+                'unit_price' => $item['unit_price'],
+            ];
             $line = sprintf(
                 '%s — %s-inch, quantity %d',
                 (string) $item['cake']['name'],
@@ -91,7 +98,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             'name' => $name,
             'email' => $email,
             'message' => implode("\n", $lines),
-        ], $recipients, $brand, 'Website cake order request');
+            'phone' => $phone,
+            'notes' => $notes,
+            'items' => $emailItems,
+            'subtotal' => $subtotal,
+            'has_unpriced' => $hasUnpriced,
+            'currency' => (string) ($settings['currency'] ?? 'USD'),
+        ], $recipients, $brand, 'Website cake order request', 'order_request');
 
         unset($_SESSION['cart']);
         $_SESSION['order_sent_at'] = time();

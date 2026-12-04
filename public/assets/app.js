@@ -31,4 +31,26 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
   });
+
+  const recipeRows = document.querySelector("[data-recipe-ingredient-rows]");
+  const recipeRowTemplate = document.querySelector("#recipe-ingredient-row-template");
+  document.querySelector("[data-add-recipe-ingredient]")?.addEventListener("click", () => {
+    if (recipeRows && recipeRowTemplate instanceof HTMLTemplateElement) {
+      recipeRows.append(recipeRowTemplate.content.cloneNode(true));
+    }
+  });
+
+  recipeRows?.addEventListener("click", (event) => {
+    if (!(event.target instanceof Element)) {
+      return;
+    }
+    const removeButton = event.target.closest("[data-remove-recipe-ingredient]");
+    if (!removeButton) {
+      return;
+    }
+    const row = removeButton.closest(".recipe-line");
+    if (row && recipeRows.querySelectorAll(".recipe-line").length > 1) {
+      row.remove();
+    }
+  });
 });

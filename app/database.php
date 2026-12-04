@@ -16,7 +16,8 @@ function database_connection(): PDO
         'password' => '',
         'charset' => 'utf8mb4',
     ];
-    $configPath = dirname(APP_ROOT) . DIRECTORY_SEPARATOR . 'slast_database.php';
+    $projectParent = dirname(APP_ROOT);
+    $configPath = $projectParent . DIRECTORY_SEPARATOR . 'slast_database.php';
     if (is_file($configPath)) {
         $localConfig = require $configPath;
         if (!is_array($localConfig)) {
