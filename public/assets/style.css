@@ -1,11 +1,11 @@
 :root {
-  --cream: #edf4e9;
-  --paper: #f8faf6;
+  --cream: #f5f0ea;
+  --paper: #fffefa;
   --ink: #29231f;
   --muted: #716761;
   --rose: #e8c8b9;
   --deep-rose: #7b493e;
-  --green: #dce8d8;
+  --green: #f5f0ea;
   --gold: #9f7b19;
   --gold-dark: #7d6200;
   --gold-soft: #dfc36d;
@@ -21,7 +21,7 @@ body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(
 a { color: inherit; }
 .topline { padding: 9px 16px; background: var(--green); color: var(--ink); text-align: center; font-size: 10px; letter-spacing: .13em; text-transform: uppercase; }
 .topline span { color: var(--gold); padding: 0 7px; }
-.site-header { position: sticky; z-index: 20; top: 0; background: rgba(248,250,246,.95); border-bottom: 1px solid rgba(231,222,212,.8); backdrop-filter: blur(12px); }
+.site-header { position: sticky; z-index: 20; top: 0; background: rgba(255,254,250,.95); border-bottom: 1px solid rgba(231,222,212,.8); backdrop-filter: blur(12px); }
 .navbar { min-height: 120px; }
 .brand-lockup { display: inline-flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-family: var(--serif); font-size: 23px; letter-spacing: .08em; line-height: 1; }
 .brand-lockup img { display: block; flex: 0 0 auto; }
@@ -92,7 +92,7 @@ h1 em, h2 em { color: #a67527; font-family: var(--script); font-size: 1.04em; fo
 .order-note p { margin: 0; color: var(--muted); font-size: 12px; }
 .order-note p strong { color: var(--ink); font-weight: 600; }
 .order-note .text-link { margin-left: 15px; }
-.story-section { background: #f0f5ed; }
+.story-section { background: #fffefa; }
 .story-grid { display: grid; grid-template-columns: .92fr 1fr; align-items: center; gap: 11%; }
 .story-art { position: relative; max-width: 440px; padding: 0 20px 22px 0; }
 .story-photo { height: 440px; overflow: hidden; background: #e6d3c4; }
