@@ -14,12 +14,13 @@ function email_html_layout(string $brand, string $title, string $intro, string $
     $template = <<<'HTML'
 <!doctype html>
 <html lang="en">
-<body style="margin:0;padding:24px;background-color:#f5f1e9;color:#29231f;font-family:Arial,Helvetica,sans-serif;">
+<body style="margin:0;padding:24px;background-color:#f5f0ea;color:#29231f;font-family:Arial,Helvetica,sans-serif;">
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="border-collapse:collapse;">
         <tr><td align="center">
             <table role="presentation" width="600" cellspacing="0" cellpadding="0" border="0" style="width:100%;max-width:600px;border-collapse:collapse;background-color:#fffefa;">
                 <tr><td style="height:5px;background-color:#a67527;font-size:0;line-height:0;">&nbsp;</td></tr>
                 <tr><td style="padding:28px 32px 22px;border-bottom:1px solid #e8dfd3;">
+                    <p style="margin:0 0 16px;"><img src="cid:slast-logo" width="84" alt="{{BRAND}} logo" style="display:block;width:84px;height:auto;"></p>
                     <p style="margin:0 0 16px;color:#a67527;font-size:12px;font-weight:bold;letter-spacing:3px;text-transform:uppercase;">{{BRAND}}</p>
                     <h1 style="margin:0 0 9px;color:#29231f;font-family:Georgia,'Times New Roman',serif;font-size:28px;font-weight:normal;line-height:1.2;">{{TITLE}}</h1>
                     <p style="margin:0;color:#756e66;font-size:14px;line-height:1.6;">{{INTRO}}</p>
@@ -53,7 +54,7 @@ function render_contact_email_html(array $form, string $brand): string
         . '<tr><td style="padding:10px 0;color:#756e66;font-size:12px;">Name</td><td align="right" style="padding:10px 0;color:#29231f;font-size:14px;font-weight:bold;">%s</td></tr>'
         . '<tr><td style="padding:10px 0;border-top:1px solid #e8dfd3;color:#756e66;font-size:12px;">Email</td><td align="right" style="padding:10px 0;border-top:1px solid #e8dfd3;font-size:14px;"><a href="mailto:%s" style="color:#805719;text-decoration:underline;">%s</a></td></tr>'
         . '</table><h2 style="margin:0 0 10px;color:#29231f;font-family:Georgia,\'Times New Roman\',serif;font-size:19px;font-weight:normal;">Message</h2>'
-        . '<div style="padding:16px;background-color:#f5f1e9;color:#29231f;font-size:14px;line-height:1.7;">%s</div>',
+        .         '<div style="padding:16px;background-color:#f5f0ea;color:#29231f;font-size:14px;line-height:1.7;">%s</div>',
         $name,
         $email,
         $email,
@@ -121,7 +122,7 @@ function render_order_request_email_html(array $form, string $brand): string
         email_html_escape($subtotal),
         $notes === ''
             ? ''
-            : '<h2 style="margin:22px 0 9px;color:#29231f;font-family:Georgia,\'Times New Roman\',serif;font-size:19px;font-weight:normal;">Customer notes</h2><div style="padding:14px;background-color:#f5f1e9;color:#29231f;font-size:13px;line-height:1.7;">'
+            : '<h2 style="margin:22px 0 9px;color:#29231f;font-family:Georgia,\'Times New Roman\',serif;font-size:19px;font-weight:normal;">Customer notes</h2><div style="padding:14px;background-color:#f5f0ea;color:#29231f;font-size:13px;line-height:1.7;">'
                 . nl2br(email_html_escape($notes), false) . '</div>'
     );
 
@@ -211,6 +212,13 @@ function send_contact_email(
         $mail->addReplyTo((string) $form['email'], (string) $form['name']);
         $mail->Subject = $subjectPrefix . ' from ' . (string) $form['name'];
         $mail->isHTML(true);
+        $mail->addEmbeddedImage(
+            APP_ROOT . DIRECTORY_SEPARATOR . 'public' . DIRECTORY_SEPARATOR . 'assets' . DIRECTORY_SEPARATOR . 'slast-logo.png',
+            'slast-logo',
+            'slast-logo.png',
+            PHPMailer::ENCODING_BASE64,
+            'image/png'
+        );
         if ($template === 'contact') {
             $mail->Body = render_contact_email_html($form, $brand);
             $mail->AltBody = sprintf(
