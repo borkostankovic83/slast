@@ -69,7 +69,15 @@ $instagram = safe_instagram_url((string) ($settings['instagram'] ?? ''));
 $brand = (string) ($settings['brand'] ?? 'Slast');
 $tagline = (string) ($settings['tagline'] ?? 'A little sweetness, made just for you.');
 $location = trim((string) ($settings['location'] ?? ''));
-$heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
+$cakesById = [];
+foreach ($cakes as $cake) {
+    $cakesById[(string) ($cake['id'] ?? '')] = $cake;
+}
+$firstCake = $cakes[0] ?? null;
+$heroCake = $cakesById[(string) ($settings['hero_cake_id'] ?? '')] ?? $firstCake;
+$storyCake = $cakesById[(string) ($settings['story_cake_id'] ?? '')] ?? $firstCake;
+$heroImage = cake_image_url((string) ($heroCake['image'] ?? ''));
+$storyImage = cake_image_url((string) ($storyCake['image'] ?? ''));
 ?>
 <!doctype html>
 <html lang="en">
@@ -202,8 +210,8 @@ $heroImage = cake_image_url((string) ($cakes[0]['image'] ?? ''));
         <div class="container story-grid">
             <div class="story-art">
                 <div class="story-photo">
-                    <?php if ($heroImage !== ''): ?>
-                        <img src="<?= escape($heroImage) ?>" alt="A cake made with care in the Slast kitchen" loading="lazy">
+                    <?php if ($storyImage !== ''): ?>
+                        <img src="<?= escape($storyImage) ?>" alt="A cake made with care in the Slast kitchen" loading="lazy">
                     <?php else: ?>
                         <div class="image-placeholder" aria-label="Cake photo coming soon"><span aria-hidden="true">✳</span></div>
                     <?php endif; ?>

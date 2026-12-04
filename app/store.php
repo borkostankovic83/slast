@@ -164,6 +164,8 @@ function load_settings(): array
         'phone' => '',
         'instagram' => '',
         'location' => '',
+        'hero_cake_id' => '',
+        'story_cake_id' => '',
     ];
     $statement = database_connection()->query('SELECT setting_key, setting_value FROM site_settings');
     foreach ($statement->fetchAll() as $row) {
@@ -199,23 +201,222 @@ function save_settings(array $settings): void
     }
 }
 
-function load_admin(): ?array
+function count_admins(): int
 {
-    $statement = database_connection()->query(
-        'SELECT email, password_hash FROM admins WHERE id = 1'
+    return (int) database_connection()->query('SELECT COUNT(*) FROM admins')->fetchColumn();
+}
+
+function load_admins(): array
+{
+    return database_connection()->query(
+        'SELECT id, email FROM admins ORDER BY email'
+    )->fetchAll();
+}
+
+function find_admin_by_email(string $email): ?array
+{
+    $statement = database_connection()->prepare(
+        'SELECT id, email, password_hash FROM admins WHERE email = :email LIMIT 1'
     );
+    $statement->execute(['email' => $email]);
     $admin = $statement->fetch();
 
     return $admin === false ? null : $admin;
 }
 
-function save_admin(string $email, string $passwordHash): void
+function save_admin(string $email, string $passwordHash): int
 {
-    $statement = database_connection()->prepare(
-        'INSERT INTO admins (id, email, password_hash) VALUES (1, :email, :password_hash)'
+    $connection = database_connection();
+    $statement = $connection->prepare(
+        'INSERT INTO admins (email, password_hash) VALUES (:email, :password_hash)'
     );
     $statement->execute([
         'email' => $email,
         'password_hash' => $passwordHash,
     ]);
+
+    return (int) $connection->lastInsertId();
+}
+
+function delete_admin(int $id): bool
+{
+    $statement = database_connection()->prepare('DELETE FROM admins WHERE id = :id');
+    $statement->execute(['id' => $id]);
+
+    return $statement->rowCount() === 1;
+}
+
+function load_ingredients(): array
+{
+    return database_connection()->query(
+        'SELECT id, name, package_quantity, package_unit, package_price, grams_per_ml
+         FROM ingredients ORDER BY name'
+    )->fetchAll();
+}
+
+function find_ingredient_by_name(string $name, ?int $excludeId = null): bool
+{
+    $sql = 'SELECT 1 FROM ingredients WHERE name = :name';
+    if ($excludeId !== null) {
+        $sql .= ' AND id <> :exclude_id';
+    }
+    $sql .= ' LIMIT 1';
+
+    $statement = database_connection()->prepare($sql);
+    $parameters = ['name' => $name];
+    if ($excludeId !== null) {
+        $parameters['exclude_id'] = $excludeId;
+    }
+    $statement->execute($parameters);
+
+    return $statement->fetchColumn() !== false;
+}
+
+function save_ingredient(
+    ?int $id,
+    string $name,
+    string $packageQuantity,
+    string $packageUnit,
+    string $packagePrice,
+    ?string $gramsPerMl
+): int {
+    $connection = database_connection();
+    if ($id === null) {
+        $statement = $connection->prepare(
+            'INSERT INTO ingredients (name, package_quantity, package_unit, package_price, grams_per_ml)
+             VALUES (:name, :package_quantity, :package_unit, :package_price, :grams_per_ml)'
+        );
+    } else {
+        $statement = $connection->prepare(
+            'UPDATE ingredients
+             SET name = :name, package_quantity = :package_quantity, package_unit = :package_unit,
+                 package_price = :package_price, grams_per_ml = :grams_per_ml
+             WHERE id = :id'
+        );
+    }
+
+    $parameters = [
+        'name' => $name,
+        'package_quantity' => $packageQuantity,
+        'package_unit' => $packageUnit,
+        'package_price' => $packagePrice,
+        'grams_per_ml' => $gramsPerMl,
+    ];
+    if ($id !== null) {
+        $parameters['id'] = $id;
+    }
+    $statement->execute($parameters);
+
+    return $id ?? (int) $connection->lastInsertId();
+}
+
+function ingredient_is_used(int $id): bool
+{
+    $statement = database_connection()->prepare(
+        'SELECT 1 FROM recipe_ingredients WHERE ingredient_id = :id LIMIT 1'
+    );
+    $statement->execute(['id' => $id]);
+
+    return $statement->fetchColumn() !== false;
+}
+
+function delete_ingredient(int $id): bool
+{
+    $statement = database_connection()->prepare('DELETE FROM ingredients WHERE id = :id');
+    $statement->execute(['id' => $id]);
+
+    return $statement->rowCount() === 1;
+}
+
+function load_recipes(): array
+{
+    $recipes = database_connection()->query(
+        'SELECT recipes.id, recipes.name, recipes.cake_id, cakes.name AS cake_name
+         FROM recipes LEFT JOIN cakes ON cakes.id = recipes.cake_id
+         ORDER BY recipes.name'
+    )->fetchAll();
+    if ($recipes === []) {
+        return [];
+    }
+
+    $recipesById = [];
+    foreach ($recipes as $recipe) {
+        $recipe['ingredients'] = [];
+        $recipesById[(int) $recipe['id']] = $recipe;
+    }
+
+    $ingredientRows = database_connection()->query(
+        'SELECT recipe_ingredients.recipe_id, recipe_ingredients.ingredient_id,
+                recipe_ingredients.quantity, recipe_ingredients.unit,
+                ingredients.name AS ingredient_name, ingredients.package_quantity,
+                ingredients.package_unit, ingredients.package_price, ingredients.grams_per_ml
+         FROM recipe_ingredients
+         JOIN ingredients ON ingredients.id = recipe_ingredients.ingredient_id
+         ORDER BY recipe_ingredients.recipe_id, recipe_ingredients.sort_order'
+    )->fetchAll();
+
+    foreach ($ingredientRows as $ingredientRow) {
+        $recipeId = (int) $ingredientRow['recipe_id'];
+        if (isset($recipesById[$recipeId])) {
+            $recipesById[$recipeId]['ingredients'][] = $ingredientRow;
+        }
+    }
+
+    return array_values($recipesById);
+}
+
+function save_recipe(?int $id, string $name, ?string $cakeId, array $ingredients): int
+{
+    $connection = database_connection();
+    $connection->beginTransaction();
+
+    try {
+        if ($id === null) {
+            $statement = $connection->prepare(
+                'INSERT INTO recipes (name, cake_id) VALUES (:name, :cake_id)'
+            );
+            $statement->execute(['name' => $name, 'cake_id' => $cakeId]);
+            $recipeId = (int) $connection->lastInsertId();
+        } else {
+            $statement = $connection->prepare(
+                'UPDATE recipes SET name = :name, cake_id = :cake_id WHERE id = :id'
+            );
+            $statement->execute(['name' => $name, 'cake_id' => $cakeId, 'id' => $id]);
+            $recipeId = $id;
+            $deleteIngredients = $connection->prepare(
+                'DELETE FROM recipe_ingredients WHERE recipe_id = :recipe_id'
+            );
+            $deleteIngredients->execute(['recipe_id' => $recipeId]);
+        }
+
+        $insertIngredient = $connection->prepare(
+            'INSERT INTO recipe_ingredients (recipe_id, ingredient_id, quantity, unit, sort_order)
+             VALUES (:recipe_id, :ingredient_id, :quantity, :unit, :sort_order)'
+        );
+        foreach (array_values($ingredients) as $order => $ingredient) {
+            $insertIngredient->execute([
+                'recipe_id' => $recipeId,
+                'ingredient_id' => (int) $ingredient['ingredient_id'],
+                'quantity' => (string) $ingredient['quantity'],
+                'unit' => (string) $ingredient['unit'],
+                'sort_order' => $order,
+            ]);
+        }
+
+        $connection->commit();
+        return $recipeId;
+    } catch (Throwable $exception) {
+        if ($connection->inTransaction()) {
+            $connection->rollBack();
+        }
+        throw $exception;
+    }
+}
+
+function delete_recipe(int $id): bool
+{
+    $statement = database_connection()->prepare('DELETE FROM recipes WHERE id = :id');
+    $statement->execute(['id' => $id]);
+
+    return $statement->rowCount() === 1;
 }

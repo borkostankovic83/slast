@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 require_once dirname(__DIR__) . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'bootstrap.php';
 
-$admin = load_admin();
+$adminCount = count_admins();
 $error = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -12,7 +12,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         if ($action === 'setup') {
-            if ($admin !== null) {
+            if (count_admins() > 0) {
                 throw new InvalidArgumentException('An admin account already exists.');
             }
 
@@ -29,28 +29,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 throw new InvalidArgumentException('The passwords do not match.');
             }
 
-            save_admin($email, password_hash($password, PASSWORD_DEFAULT));
+            $adminId = save_admin($email, password_hash($password, PASSWORD_DEFAULT));
             session_regenerate_id(true);
             $_SESSION['admin_signed_in'] = true;
+            $_SESSION['admin_id'] = $adminId;
             flash('Your admin account is ready. Add a real contact email and update the example cakes.');
             redirect_admin();
         }
 
         if ($action === 'login') {
-            $admin = load_admin();
             $email = trim((string) ($_POST['email'] ?? ''));
             $password = (string) ($_POST['password'] ?? '');
-            if ($admin === null || !hash_equals((string) $admin['email'], $email) || !password_verify($password, (string) $admin['password_hash'])) {
+            $admin = find_admin_by_email($email);
+            if ($admin === null || !password_verify($password, (string) $admin['password_hash'])) {
                 throw new InvalidArgumentException('That email and password combination was not recognized.');
             }
 
             session_regenerate_id(true);
             $_SESSION['admin_signed_in'] = true;
+            $_SESSION['admin_id'] = (int) $admin['id'];
             redirect_admin();
         }
 
         if ($action === 'logout') {
             unset($_SESSION['admin_signed_in']);
+            unset($_SESSION['admin_id']);
             session_regenerate_id(true);
             flash('You have been signed out.');
             redirect_admin();
@@ -58,6 +61,48 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         if (!admin_is_signed_in()) {
             throw new InvalidArgumentException('Please sign in to continue.');
+        }
+
+        if ($action === 'add_admin') {
+            $email = trim((string) ($_POST['email'] ?? ''));
+            $validEmail = filter_var($email, FILTER_VALIDATE_EMAIL);
+            $password = (string) ($_POST['password'] ?? '');
+            $confirmation = (string) ($_POST['password_confirmation'] ?? '');
+            if ($validEmail === false || strlen($email) > 254) {
+                throw new InvalidArgumentException('Enter a valid email address.');
+            }
+            if (find_admin_by_email($email) !== null) {
+                throw new InvalidArgumentException('An admin account already uses that email.');
+            }
+            if (strlen($password) < 12) {
+                throw new InvalidArgumentException('Choose a password with at least 12 characters.');
+            }
+            if (!hash_equals($password, $confirmation)) {
+                throw new InvalidArgumentException('The passwords do not match.');
+            }
+
+            save_admin($email, password_hash($password, PASSWORD_DEFAULT));
+            flash('Admin account added.');
+            redirect_admin();
+        }
+
+        if ($action === 'delete_admin') {
+            $adminId = filter_var($_POST['id'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+            if ($adminId === false) {
+                throw new InvalidArgumentException('Choose a valid admin account.');
+            }
+            if ($adminId === (int) $_SESSION['admin_id']) {
+                throw new InvalidArgumentException('You cannot remove your own admin account.');
+            }
+            if (count_admins() <= 1) {
+                throw new InvalidArgumentException('At least one admin account must remain.');
+            }
+            if (!delete_admin($adminId)) {
+                throw new InvalidArgumentException('That admin account could not be found.');
+            }
+
+            flash('Admin access removed.');
+            redirect_admin();
         }
 
         if ($action === 'save_cake') {
@@ -162,6 +207,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $phone = trim((string) ($_POST['phone'] ?? ''));
             $instagram = trim((string) ($_POST['instagram'] ?? ''));
             $location = trim((string) ($_POST['location'] ?? ''));
+            $heroCakeId = trim((string) ($_POST['hero_cake_id'] ?? ''));
+            $storyCakeId = trim((string) ($_POST['story_cake_id'] ?? ''));
 
             if ($brand === '' || strlen($brand) > 50 || $tagline === '' || strlen($tagline) > 120) {
                 throw new InvalidArgumentException('Add a business name and a short tagline.');
@@ -184,6 +231,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (strlen($location) > 100) {
                 throw new InvalidArgumentException('Keep the location under 100 characters.');
             }
+            $cakeIds = array_map(
+                static fn (array $cake): string => (string) ($cake['id'] ?? ''),
+                load_cakes()
+            );
+            foreach ([$heroCakeId, $storyCakeId] as $selectedCakeId) {
+                if ($selectedCakeId !== '' && !in_array($selectedCakeId, $cakeIds, true)) {
+                    throw new InvalidArgumentException('Choose a cake that is still in your showcase.');
+                }
+            }
 
             save_settings([
                 'brand' => $brand,
@@ -194,6 +250,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 'phone' => $phone,
                 'instagram' => $instagram,
                 'location' => $location,
+                'hero_cake_id' => $heroCakeId,
+                'story_cake_id' => $storyCakeId,
             ]);
             flash('Business details updated.');
             redirect_admin();
@@ -205,10 +263,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$admin = load_admin();
+$adminCount = count_admins();
 $signedIn = admin_is_signed_in();
 $settings = load_settings();
 $cakes = $signedIn ? load_cakes() : [];
+$adminUsers = $signedIn ? load_admins() : [];
+$currentAdminId = $signedIn ? (int) $_SESSION['admin_id'] : 0;
 $cakeCategories = [];
 foreach ($cakes as $cake) {
     $category = trim((string) ($cake['category'] ?? ''));
@@ -250,6 +310,7 @@ foreach ($cakes as $cake) {
         <div class="d-flex align-items-center gap-3">
             <a class="admin-view-link" href="<?= escape(app_url()) ?>">View website ↗</a>
             <?php if ($signedIn): ?>
+                <a class="admin-view-link" href="<?= escape(app_url('recipes.php')) ?>">Recipes &amp; Costs</a>
                 <form method="post" class="m-0">
                     <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
                     <input type="hidden" name="action" value="logout">
@@ -263,7 +324,7 @@ foreach ($cakes as $cake) {
     <?php if ($error !== ''): ?><div class="alert alert-danger" role="alert"><?= escape($error) ?></div><?php endif; ?>
     <?php if ($flashMessage !== null): ?><div class="alert alert-<?= escape((string) ($flashMessage['kind'] ?? 'success')) ?>" role="status"><?= escape((string) ($flashMessage['message'] ?? '')) ?></div><?php endif; ?>
 
-    <?php if ($admin === null): ?>
+    <?php if ($adminCount === 0): ?>
         <section class="admin-gate">
             <p class="eyebrow">A little setup, then you're in</p>
             <h1>Create your studio login.</h1>
@@ -405,6 +466,20 @@ foreach ($cakes as $cake) {
                         <input id="brand" class="form-control" type="text" name="brand" maxlength="50" value="<?= escape((string) ($settings['brand'] ?? 'Slast')) ?>" required>
                         <label for="tagline">Short tagline</label>
                         <input id="tagline" class="form-control" type="text" name="tagline" maxlength="120" value="<?= escape((string) ($settings['tagline'] ?? '')) ?>" required>
+                        <label for="hero-cake-id">Homepage hero cake <span class="label-hint">Choose a cake photo for the main banner</span></label>
+                        <select id="hero-cake-id" class="form-select" name="hero_cake_id">
+                            <option value="" <?= empty($settings['hero_cake_id']) ? 'selected' : '' ?>>Use first cake in collection</option>
+                            <?php foreach ($cakes as $cake): ?>
+                                <option value="<?= escape((string) $cake['id']) ?>" <?= (string) ($settings['hero_cake_id'] ?? '') === (string) $cake['id'] ? 'selected' : '' ?>><?= escape((string) $cake['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <label for="story-cake-id">Our story photo <span class="label-hint">Choose the same cake or a different one</span></label>
+                        <select id="story-cake-id" class="form-select" name="story_cake_id">
+                            <option value="" <?= empty($settings['story_cake_id']) ? 'selected' : '' ?>>Use first cake in collection</option>
+                            <?php foreach ($cakes as $cake): ?>
+                                <option value="<?= escape((string) $cake['id']) ?>" <?= (string) ($settings['story_cake_id'] ?? '') === (string) $cake['id'] ? 'selected' : '' ?>><?= escape((string) $cake['name']) ?></option>
+                            <?php endforeach; ?>
+                        </select>
                         <label for="price-currency">Cake price currency</label>
                         <select id="price-currency" class="form-select" name="currency" required>
                             <?php foreach (['USD', 'EUR', 'RSD', 'CAD', 'GBP'] as $currency): ?>
@@ -422,6 +497,45 @@ foreach ($cakes as $cake) {
                         <label for="location">Location <span class="label-hint">Optional</span></label>
                         <input id="location" class="form-control" type="text" name="location" maxlength="100" value="<?= escape((string) ($settings['location'] ?? '')) ?>" placeholder="City or area">
                         <button class="btn btn-dark" type="submit">Save business details</button>
+                    </form>
+                </div>
+                <div class="admin-panel">
+                    <div class="admin-panel-heading">
+                        <div>
+                            <p class="eyebrow">Studio access</p>
+                            <h2>Admin users</h2>
+                        </div>
+                    </div>
+                    <p class="admin-account-note">Every account has the same access to manage your website.</p>
+                    <div class="admin-user-list">
+                        <?php foreach ($adminUsers as $adminUser): ?>
+                            <?php $isCurrentAdmin = (int) $adminUser['id'] === $currentAdminId; ?>
+                            <div class="admin-user-row">
+                                <div>
+                                    <strong><?= escape((string) $adminUser['email']) ?></strong>
+                                    <?php if ($isCurrentAdmin): ?><span class="admin-current-account">Your account</span><?php endif; ?>
+                                </div>
+                                <?php if (!$isCurrentAdmin): ?>
+                                    <form method="post" class="m-0" data-confirm="Remove admin access for this account?">
+                                        <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
+                                        <input type="hidden" name="action" value="delete_admin">
+                                        <input type="hidden" name="id" value="<?= escape((string) $adminUser['id']) ?>">
+                                        <button class="btn btn-outline-danger btn-sm" type="submit">Remove</button>
+                                    </form>
+                                <?php endif; ?>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                    <form method="post" class="admin-form">
+                        <input type="hidden" name="csrf_token" value="<?= escape(csrf_token()) ?>">
+                        <input type="hidden" name="action" value="add_admin">
+                        <label for="admin-email">Add an admin email</label>
+                        <input id="admin-email" class="form-control" type="email" name="email" maxlength="254" autocomplete="email" required>
+                        <label for="admin-password">Set a password <span class="label-hint">At least 12 characters</span></label>
+                        <input id="admin-password" class="form-control" type="password" name="password" minlength="12" autocomplete="new-password" required>
+                        <label for="admin-password-confirmation">Confirm password</label>
+                        <input id="admin-password-confirmation" class="form-control" type="password" name="password_confirmation" minlength="12" autocomplete="new-password" required>
+                        <button class="btn btn-dark" type="submit">Add admin user</button>
                     </form>
                 </div>
             </section>
